@@ -1,0 +1,71 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: iglesia-app
+    restart: unless-stopped
+    working_dir: /app
+    environment:
+      - APP_ENV=local
+      - APP_DEBUG=true
+      - APP_KEY=base64:8jvIhJQRjb8qZhL5xvE7Nj0kN9W2pOmQrTsYuVwXyZa=
+      - DB_CONNECTION=mysql
+      - DB_HOST=mysql
+      - DB_PORT=3306
+      - DB_DATABASE=iglesia_jaguey
+      - DB_USERNAME=iglesia_user
+      - DB_PASSWORD=iglesia_password
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    networks:
+      - iglesia-network
+    depends_on:
+      mysql:
+        condition: service_healthy
+    command: sh -c "php -S 0.0.0.0:8000 -t /app/public"
+
+  mysql:
+    image: mysql:8.0
+    container_name: iglesia-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: iglesia_jaguey
+      MYSQL_USER: iglesia_user
+      MYSQL_PASSWORD: iglesia_password
+      MYSQL_ROOT_PASSWORD: root_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    networks:
+      - iglesia-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_password"]
+      timeout: 10s
+      retries: 5
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: iglesia-phpmyadmin
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: root_password
+    ports:
+      - "8001:80"
+    networks:
+      - iglesia-network
+    depends_on:
+      - mysql
+
+networks:
+  iglesia-network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+    driver: local

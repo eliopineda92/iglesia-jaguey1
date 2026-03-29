@@ -1,0 +1,11 @@
+.git
+.gitignore
+README.md
+.env
+.DS_Store
+node_modules
+vendor
+.vscode
+.idea
+storage/logs
+bootstrap/cache
