@@ -3,8 +3,8 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return redirect()->route('login');
+Route::get('/test-login', function () {
+    return view('auth.login');
 });
 
 Route::get('/dashboard', function () {
