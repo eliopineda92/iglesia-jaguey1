@@ -1,0 +1,56 @@
+# Laravel
+/node_modules
+/vendor
+/.venv
+/env
+/.env
+/.env.*.php
+/.env.*.backup
+/.env.backup
+.env.production.local
+
+# IDEs
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Build files
+/public/hot
+/public/storage
+/public/css
+/public/js
+/storage/*.key
+/bootstrap/cache/
+/bootstrap/compat.php
+
+# Testing
+/coverage
+.phpunit.result.cache
+
+# Logs
+/storage/logs/*
+*.log
+
+# Docker
+docker-compose.override.yml
+.dockerignore
+
+# OS
+Thumbs.db
+.AppleDouble
+.LSOverride
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Temporary files
+*.tmp
+*.bak
+.~lock*

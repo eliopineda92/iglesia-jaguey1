@@ -1,24 +1,67 @@
-FROM php:8.2-cli
+# Stage 1: Builder
+FROM php:8.2-fpm-alpine as builder
 
-# Instala solo librerías necesarias (sin compilar)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libpng16-16t64 \
-    libjpeg62-turbo \
-    libfreetype6 \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache \
+    libpng-dev \
+    libjpeg-turbo-dev \
+    freetype-dev \
+    libxml2-dev \
+    zip \
+    unzip \
+    git \
+    curl \
+    nodejs \
+    npm
 
-# Instala extensiones (la mayoría ya vienen precompiladas en la imagen)
-RUN docker-php-ext-install -j$(nproc) pdo pdo_mysql bcmath
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg && \
+    docker-php-ext-install pdo pdo_mysql bcmath gd xml exif
+
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+COPY composer.json composer.lock* ./
+COPY package.json package-lock.json* ./
+
+RUN composer install --no-dev --optimize-autoloader --no-interaction && \
+    npm install
+
+COPY . .
+RUN npm run build 2>/dev/null || echo "Build skipped"
+
+# Stage 2: Runtime
+FROM php:8.2-fpm-alpine
+
+RUN apk add --no-cache \
+    libpng \
+    libjpeg-turbo \
+    freetype \
+    libxml2 \
+    curl \
+    supervisor \
+    nginx \
+    netcat-openbsd \
+    libpng-dev \
+    libjpeg-turbo-dev \
+    freetype-dev \
+    libxml2-dev
+
+RUN docker-php-ext-configure gd --with-freetype --with-jpeg && \
+    docker-php-ext-install pdo pdo_mysql bcmath gd xml exif
+
+COPY docker/php.ini /usr/local/etc/php/php.ini
+COPY docker/www.conf /usr/local/etc/php-fpm.d/www.conf
+
+COPY --chown=www-data:www-data --from=builder /app /app
 
 WORKDIR /app
 
-# Copia archivos
-COPY . .
+RUN mkdir -p storage/framework/cache storage/logs bootstrap/cache public/storage && \
+    chmod -R 775 storage bootstrap/cache public && \
+    chown -R www-data:www-data /app
 
-# Crea directorios necesarios
-RUN mkdir -p storage/framework/cache storage/logs bootstrap/cache && \
-    chmod -R 755 storage bootstrap/cache
+COPY docker/supervisor.conf /etc/supervisor/conf.d/supervisord.conf
+COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh
 
-EXPOSE 8000
-
-CMD ["php", "-S", "0.0.0.0:8000", "-t", "/app/public"]
+EXPOSE 8000 3000
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

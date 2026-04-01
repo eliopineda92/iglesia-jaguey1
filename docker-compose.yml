@@ -1,3 +1,5 @@
+version: '3.9'
+
 services:
   app:
     build:
@@ -7,45 +9,81 @@ services:
     restart: unless-stopped
     working_dir: /app
     environment:
-      - APP_ENV=local
-      - APP_DEBUG=true
-      - APP_KEY=base64:8jvIhJQRjb8qZhL5xvE7Nj0kN9W2pOmQrTsYuVwXyZa=
-      - DB_CONNECTION=mysql
-      - DB_HOST=mysql
-      - DB_PORT=3306
-      - DB_DATABASE=iglesia_jaguey
-      - DB_USERNAME=iglesia_user
-      - DB_PASSWORD=iglesia_password
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: ${APP_DEBUG:-true}
+      APP_KEY: ${APP_KEY}
+      APP_URL: ${APP_URL:-http://localhost:8000}
+      
+      DB_CONNECTION: ${DB_CONNECTION:-mysql}
+      DB_HOST: ${DB_HOST:-mysql}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_DATABASE: ${DB_DATABASE:-iglesia_jaguey}
+      DB_USERNAME: ${DB_USERNAME:-iglesia_user}
+      DB_PASSWORD: ${DB_PASSWORD:-iglesia_password}
+      
+      LOG_CHANNEL: ${LOG_CHANNEL:-stack}
+      LOG_LEVEL: ${LOG_LEVEL:-debug}
+      
+      CACHE_DRIVER: ${CACHE_DRIVER:-file}
+      SESSION_DRIVER: ${SESSION_DRIVER:-file}
+      QUEUE_CONNECTION: ${QUEUE_CONNECTION:-sync}
+      
+      MAIL_MAILER: ${MAIL_MAILER:-log}
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-noreply@iglesiajaguey.local}
+    
     volumes:
       - .:/app
+      - ./docker/php.ini:/usr/local/etc/php/php.ini:ro
+      - ./docker/www.conf:/usr/local/etc/php-fpm.d/www.conf:ro
+    
     ports:
       - "8000:8000"
+      - "3000:3000"  # Para Vite dev server
+    
     networks:
       - iglesia-network
+    
     depends_on:
       mysql:
         condition: service_healthy
-    command: sh -c "php -S 0.0.0.0:8000 -t /app/public"
+      mailpit:
+        condition: service_started
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   mysql:
     image: mysql:8.0
     container_name: iglesia-mysql
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: iglesia_jaguey
-      MYSQL_USER: iglesia_user
-      MYSQL_PASSWORD: iglesia_password
-      MYSQL_ROOT_PASSWORD: root_password
+      MYSQL_DATABASE: ${DB_DATABASE:-iglesia_jaguey}
+      MYSQL_USER: ${DB_USERNAME:-iglesia_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-iglesia_password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password}
+      MYSQL_INITDB_SKIP_TZINFO: 'yes'
+    
     volumes:
       - mysql_data:/var/lib/mysql
+    
     ports:
       - "3306:3306"
+    
     networks:
       - iglesia-network
+    
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_password"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "${DB_USERNAME:-iglesia_user}", "-p${DB_PASSWORD:-iglesia_password}"]
       timeout: 10s
       retries: 5
+      interval: 5s
+    
+    command: --default-authentication-plugin=mysql_native_password --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
 
   phpmyadmin:
     image: phpmyadmin:latest
@@ -54,13 +92,29 @@ services:
     environment:
       PMA_HOST: mysql
       PMA_USER: root
-      PMA_PASSWORD: root_password
+      PMA_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password}
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 300M
+    
     ports:
       - "8001:80"
+    
     networks:
       - iglesia-network
+    
     depends_on:
       - mysql
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: iglesia-mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    
+    networks:
+      - iglesia-network
 
 networks:
   iglesia-network:
