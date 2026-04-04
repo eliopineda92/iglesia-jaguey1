@@ -134,7 +134,7 @@
         {{-- PRIMERA FILA: Saldo anterior (valor final del mes pasado) --}}
         <tr class="saldo-anterior-row">
             <td></td>
-            <td>SALDO ANTERIOR (Mes Pasado)</td>
+            <td>🔄 SALDO ANTERIOR (Mes Pasado)</td>
             <td></td>
             <td></td>
             <td></td>
@@ -200,7 +200,7 @@
 
         {{-- Fila de total final --}}
         <tr class="total-row">
-            <td colspan="3">TOTAL FINAL</td>
+            <td colspan="3">✓ TOTAL FINAL ACTUALIZADO</td>
             <td class="text-right">${{ number_format($total_ingresos, 2) }}</td>
             <td class="text-right">${{ number_format($haber_total, 2) }}</td>
             <td class="text-right">${{ number_format($saldo_acumulado, 2) }}</td>

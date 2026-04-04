@@ -195,6 +195,27 @@ class MovimientoController extends Controller
         $debe_total = $movimientos->sum('debe');
         $haber_total = $movimientos->sum('haber');
 
+        // Para Consejo Local: calcular 50% diezmos y 100% ofrendas
+        $diezmos_50_porciento = 0;
+        $total_ofrendas_consejo = 0;
+
+        if ($departamento === 'Consejo Local') {
+            // Obtener 100% de diezmos del Consejo Local en este mes
+            $diezmos_100 = Movimiento::where('mes', $mes)
+                ->where('anio', $anio)
+                ->where('departamento', 'Consejo Local')
+                ->where('categoria', 'Diezmo')
+                ->sum('debe');
+            $diezmos_50_porciento = $diezmos_100 * 0.5;
+
+            // Obtener todas las ofrendas (Ofrenda de Culto y Ofrenda Especial) del Consejo Local
+            $total_ofrendas_consejo = Movimiento::where('mes', $mes)
+                ->where('anio', $anio)
+                ->where('departamento', 'Consejo Local')
+                ->whereIn('categoria', ['Ofrenda de Culto', 'Ofrenda Especial'])
+                ->sum('debe');
+        }
+
         $meses = range(1, 12);
         $anios = range(now()->year - 5, now()->year + 1);
         $departamentos = Movimiento::DEPARTAMENTOS;
@@ -207,7 +228,7 @@ class MovimientoController extends Controller
 
         return view('movimientos.reporte', compact(
             'movimientos', 'mes', 'anio', 'departamento', 'saldo_anterior', 'debe_total', 'haber_total',
-            'meses', 'anios', 'departamentos', 'nombres_meses'
+            'diezmos_50_porciento', 'total_ofrendas_consejo', 'meses', 'anios', 'departamentos', 'nombres_meses'
         ));
     }
 
@@ -216,6 +237,9 @@ class MovimientoController extends Controller
     {
         $mes = $request->get('mes', now()->month);
         $anio = $request->get('anio', now()->year);
+
+        // Obtener el saldo anterior (saldo final del mes pasado, suma de todos los departamentos)
+        $saldo_anterior = Movimiento::obtenerSaldoAnterior($mes, $anio);
 
         // Obtener diezmos del Consejo Local
         $diezmos_consejo = Movimiento::where('mes', $mes)
@@ -259,7 +283,6 @@ class MovimientoController extends Controller
             ->get();
 
         $haber_total = $egresos->sum('haber');
-        $saldo_anterior = 250.00;
 
         // Calcular total ingresos
         $total_ingresos = $diezmos_consejo + collect($ofrendas_por_departamento)->sum() + $otros_ingresos->sum('debe');

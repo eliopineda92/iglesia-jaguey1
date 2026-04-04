@@ -78,6 +78,16 @@
                             </tr>
                         </thead>
                         <tbody>
+                            {{-- PRIMERA FILA: Saldo anterior (valor final del mes pasado) --}}
+                            <tr style="background-color: #e8e8e8; font-weight: bold;">
+                                <td style="border: 1px solid #000; padding: 8px;"></td>
+                                <td style="border: 1px solid #000; padding: 8px;">SALDO ANTERIOR (Mes Pasado)</td>
+                                <td style="border: 1px solid #000; padding: 8px;"></td>
+                                <td style="border: 1px solid #000; padding: 8px;"></td>
+                                <td style="border: 1px solid #000; padding: 8px;"></td>
+                                <td style="border: 1px solid #000; padding: 8px; text-align: right;">${{ number_format($saldo_anterior, 2) }}</td>
+                            </tr>
+
                             {{-- Resumen de diezmos (100%) --}}
                             <tr style="background-color: #f0f0f0; font-weight: bold;">
                                 <td colspan="3" style="border: 1px solid #000; padding: 8px;">100% DIEZMOS RECIBIDOS - CONSEJO LOCAL</td>

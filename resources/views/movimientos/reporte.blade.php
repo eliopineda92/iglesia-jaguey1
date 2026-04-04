@@ -91,10 +91,31 @@
                                 <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($saldo_anterior, 2) }}</td>
                             </tr>
 
+                            {{-- Para Consejo Local: filas de 50% diezmos y 100% ofrendas --}}
+                            @if($departamento === 'Consejo Local')
+                                {{-- Fila: 50% Diezmos Recibidos en el Mes --}}
+                                <tr style="background-color: #f0f0f0;">
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: center;"></td>
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: left; font-weight: bold;">50% DIEZMOS RECIBIDOS EN EL MES</td>
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($diezmos_50_porciento, 2) }}</td>
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: right;"></td>
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($saldo_anterior + $diezmos_50_porciento, 2) }}</td>
+                                </tr>
+
+                                {{-- Fila: 100% Ofrendas Recibidas Consejo Local --}}
+                                <tr style="background-color: #f0f0f0;">
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: center;"></td>
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: left; font-weight: bold;">100% OFRENDAS RECIBIDAS CONSEJO LOCAL</td>
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($total_ofrendas_consejo, 2) }}</td>
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: right;"></td>
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($saldo_anterior + $diezmos_50_porciento + $total_ofrendas_consejo, 2) }}</td>
+                                </tr>
+                            @endif
+
                             {{-- Movimientos --}}
-                            @php $contador = 1; $saldo_actual = $saldo_anterior; @endphp
+                            @php $contador = 1; $saldo_final = $saldo_anterior; @endphp
                             @forelse($movimientos as $mov)
-                                @php $saldo_actual += $mov->debe - $mov->haber; @endphp
+                                @php $saldo_final = $mov->saldo; @endphp
                                 <tr>
                                     <td style="border: 1px solid #000; padding: 8px; text-align: center;">{{ $contador }}</td>
                                     <td style="border: 1px solid #000; padding: 8px; text-align: left;">{{ strtoupper($mov->detalle) }}</td>
@@ -108,7 +129,7 @@
                                             ${{ number_format($mov->haber, 2) }}
                                         @endif
                                     </td>
-                                    <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($saldo_actual, 2) }}</td>
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($saldo_final, 2) }}</td>
                                 </tr>
                                 @php $contador++; @endphp
                             @empty
@@ -124,7 +145,7 @@
                                 <td colspan="2" style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">SUBTOTAL</td>
                                 <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($debe_total, 2) }}</td>
                                 <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($haber_total, 2) }}</td>
-                                <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($saldo_actual, 2) }}</td>
+                                <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($saldo_final, 2) }}</td>
                             </tr>
 
                             {{-- Total --}}
@@ -132,7 +153,7 @@
                                 <td colspan="2" style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">TOTAL</td>
                                 <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($debe_total, 2) }}</td>
                                 <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($haber_total, 2) }}</td>
-                                <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($saldo_actual, 2) }}</td>
+                                <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($saldo_final, 2) }}</td>
                             </tr>
                         </tbody>
                     </table>

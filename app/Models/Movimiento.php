@@ -85,12 +85,25 @@ class Movimiento extends Model
             $anio_anterior = $anio - 1;
         }
 
-        $ultimo_movimiento = self::where('mes', $mes_anterior)
-            ->where('anio', $anio_anterior)
-            ->orderBy('fecha', 'desc')
-            ->first();
+        // Obtener el último movimiento de CADA departamento en el mes anterior
+        // Esto suma todos los saldos finales de cada departamento
+        $departamentos = self::DEPARTAMENTOS;
+        $saldo_total = 0;
 
-        return $ultimo_movimiento ? $ultimo_movimiento->saldo : 0;
+        foreach ($departamentos as $dept) {
+            $ultimo_movimiento = self::where('mes', $mes_anterior)
+                ->where('anio', $anio_anterior)
+                ->where('departamento', $dept)
+                ->orderBy('fecha', 'desc')
+                ->orderBy('id', 'desc')
+                ->first();
+            
+            if ($ultimo_movimiento) {
+                $saldo_total += $ultimo_movimiento->saldo;
+            }
+        }
+
+        return $saldo_total;
     }
 
     public static function obtenerSaldoAnteriorPorDepartamento($mes, $anio, $departamento)
@@ -103,10 +116,12 @@ class Movimiento extends Model
             $anio_anterior = $anio - 1;
         }
 
+        // Obtener el último movimiento por fecha, y si hay varios en la misma fecha, el de mayor ID
         $ultimo_movimiento = self::where('mes', $mes_anterior)
             ->where('anio', $anio_anterior)
             ->where('departamento', $departamento)
             ->orderBy('fecha', 'desc')
+            ->orderBy('id', 'desc')
             ->first();
 
         return $ultimo_movimiento ? $ultimo_movimiento->saldo : 0;
