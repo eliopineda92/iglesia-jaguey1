@@ -60,6 +60,11 @@
             font-weight: bold;
         }
 
+        tr.summary-row {
+            background-color: #f0f0f0;
+            font-weight: bold;
+        }
+
         .signatures {
             margin-top: 40px;
             display: flex;
@@ -115,6 +120,7 @@
         </tr>
     </thead>
     <tbody>
+        {{-- PRIMERA FILA: SALDO ANTERIOR --}}
         <tr>
             <td></td>
             <td style="font-weight: bold;">SALDO ANTERIOR</td>
@@ -123,6 +129,28 @@
             <td class="text-right" style="font-weight: bold;">${{ number_format($saldo_anterior, 2) }}</td>
         </tr>
 
+        {{-- PARA CONSEJO LOCAL: Filas de resumen después del saldo anterior --}}
+        @if($departamento === 'Consejo Local')
+            {{-- Fila: 50% Diezmos Recibidos en el Mes --}}
+            <tr class="summary-row">
+                <td></td>
+                <td>50% DIEZMOS RECIBIDOS EN EL MES</td>
+                <td class="text-right">${{ number_format($diezmos_50_porciento, 2) }}</td>
+                <td></td>
+                <td class="text-right">${{ number_format($saldo_anterior + $diezmos_50_porciento, 2) }}</td>
+            </tr>
+
+            {{-- Fila: 100% Ofrendas Recibidas Consejo Local --}}
+            <tr class="summary-row">
+                <td></td>
+                <td>100% OFRENDAS RECIBIDAS CONSEJO LOCAL</td>
+                <td class="text-right">${{ number_format($total_ofrendas_consejo, 2) }}</td>
+                <td></td>
+                <td class="text-right">${{ number_format($saldo_anterior + $diezmos_50_porciento + $total_ofrendas_consejo, 2) }}</td>
+            </tr>
+        @endif
+
+        {{-- MOVIMIENTOS DETALLADOS --}}
         @php $contador = 1; $saldo_actual = $saldo_anterior; @endphp
 
         @forelse($movimientos as $mov)
@@ -151,30 +179,7 @@
             </tr>
         @endforelse
 
-        @if($departamento === 'Consejo Local')
-            {{-- Fila: 50% Diezmos Recibidos en el Mes --}}
-            @if($diezmos_50_porciento > 0)
-                <tr style="background-color: #f9f9f9;">
-                    <td></td>
-                    <td style="font-weight: bold;">50% DIEZMOS RECIBIDOS EN EL MES</td>
-                    <td></td>
-                    <td></td>
-                    <td class="text-right" style="font-weight: bold;">${{ number_format($diezmos_50_porciento, 2) }}</td>
-                </tr>
-            @endif
-
-            {{-- Fila: Total Ofrendas Consejo Local --}}
-            @if($total_ofrendas_consejo > 0)
-                <tr style="background-color: #f9f9f9;">
-                    <td></td>
-                    <td style="font-weight: bold;">TOTAL OFRENDAS CONSEJO LOCAL</td>
-                    <td></td>
-                    <td></td>
-                    <td class="text-right" style="font-weight: bold;">${{ number_format($total_ofrendas_consejo, 2) }}</td>
-                </tr>
-            @endif
-        @endif
-
+        {{-- FILA DE TOTAL --}}
         <tr class="total-row">
             <td colspan="2" style="text-align: right;">TOTAL</td>
             <td class="text-right">${{ number_format($debe_total, 2) }}</td>

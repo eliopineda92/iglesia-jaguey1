@@ -131,17 +131,15 @@
         </tr>
     </thead>
     <tbody>
-        {{-- Saldo anterior (si existe) --}}
-        @if($saldo_anterior > 0)
-            <tr class="saldo-anterior-row">
-                <td></td>
-                <td>SALDO ANTERIOR (Mes Pasado)</td>
-                <td></td>
-                <td></td>
-                <td></td>
-                <td class="text-right">${{ number_format($saldo_anterior, 2) }}</td>
-            </tr>
-        @endif
+        {{-- PRIMERA FILA: Saldo anterior (valor final del mes pasado) --}}
+        <tr class="saldo-anterior-row">
+            <td></td>
+            <td>SALDO ANTERIOR (Mes Pasado)</td>
+            <td></td>
+            <td></td>
+            <td></td>
+            <td class="text-right">${{ number_format($saldo_anterior, 2) }}</td>
+        </tr>
 
         {{-- Resumen de diezmos (100%) --}}
         <tr class="summary-row">
