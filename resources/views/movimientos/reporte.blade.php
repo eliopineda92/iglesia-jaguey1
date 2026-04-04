@@ -94,7 +94,7 @@
                             {{-- Movimientos --}}
                             @php $contador = 1; $saldo_actual = $saldo_anterior; @endphp
                             @forelse($movimientos as $mov)
-                                @php $saldo_actual = $mov->saldo; @endphp
+                                @php $saldo_actual += $mov->debe - $mov->haber; @endphp
                                 <tr>
                                     <td style="border: 1px solid #000; padding: 8px; text-align: center;">{{ $contador }}</td>
                                     <td style="border: 1px solid #000; padding: 8px; text-align: left;">{{ strtoupper($mov->detalle) }}</td>
@@ -108,7 +108,7 @@
                                             ${{ number_format($mov->haber, 2) }}
                                         @endif
                                     </td>
-                                    <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($mov->saldo, 2) }}</td>
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($saldo_actual, 2) }}</td>
                                 </tr>
                                 @php $contador++; @endphp
                             @empty

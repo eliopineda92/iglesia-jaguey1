@@ -1,5 +1,5 @@
 <?php $__env->startSection('content'); ?>
-<div class="py-6">
+<div class="py-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-8">
@@ -13,9 +13,6 @@
                         <a href="<?php echo e(route('reportes.web.libro-contable', ['mes' => $mes, 'anio' => $anio])); ?>" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
                             📥 PDF Web
                         </a>
-                        <button onclick="window.print()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
-                            🖨️ Imprimir
-                        </button>
                         <a href="<?php echo e(route('movimientos.index')); ?>" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
                             ← Volver
                         </a>
@@ -81,58 +78,68 @@
                         </thead>
                         <tbody>
                             
-                            <tr>
-                                <td style="border: 1px solid #000; padding: 6px; text-align: center;"></td>
-                                <td style="border: 1px solid #000; padding: 6px; font-weight: bold;">TOTAL SALDO DE CAJA</td>
-                                <td style="border: 1px solid #000; padding: 6px;"></td>
-                                <td style="border: 1px solid #000; padding: 6px; text-align: right;"></td>
-                                <td style="border: 1px solid #000; padding: 6px; text-align: right;"></td>
-                                <td style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: bold;">$<?php echo e(number_format($saldo_anterior, 2)); ?></td>
+                            <tr style="background-color: #f0f0f0; font-weight: bold;">
+                                <td colspan="3" style="border: 1px solid #000; padding: 8px;">100% DIEZMOS RECIBIDOS - CONSEJO LOCAL</td>
+                                <td style="border: 1px solid #000; padding: 8px; text-align: right;">$<?php echo e(number_format($diezmos_consejo, 2)); ?></td>
+                                <td style="border: 1px solid #000; padding: 8px;"></td>
+                                <td style="border: 1px solid #000; padding: 8px; text-align: right;">$<?php echo e(number_format($saldo_anterior + $diezmos_consejo, 2)); ?></td>
                             </tr>
 
                             
-                            <?php 
-                                $contador = 1; 
-                                $saldo_actual = $saldo_anterior;
-                            ?>
-                            <?php $__empty_1 = true; $__currentLoopData = $movimientos; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $mov): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                                <?php 
-                                    $saldo_actual = $saldo_anterior + $mov->debe - $mov->haber;
-                                    $saldo_anterior = $saldo_actual;
-                                ?>
+                            <?php $saldo_acumulado = $saldo_anterior + $diezmos_consejo; ?>
+                            <?php $__currentLoopData = $ofrendas_por_departamento; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $departamento => $total_ofrenda): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <?php $saldo_acumulado += $total_ofrenda; ?>
+                                <tr style="background-color: #f0f0f0; font-weight: bold;">
+                                    <td colspan="3" style="border: 1px solid #000; padding: 8px;">100% OFRENDAS RECIBIDAS - <?php echo e(strtoupper($departamento)); ?></td>
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: right;">$<?php echo e(number_format($total_ofrenda, 2)); ?></td>
+                                    <td style="border: 1px solid #000; padding: 8px;"></td>
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: right;">$<?php echo e(number_format($saldo_acumulado, 2)); ?></td>
+                                </tr>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
+
+                            
+                            <?php $contador = 1; ?>
+                            <?php $__empty_1 = true; $__currentLoopData = $otros_ingresos; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $mov): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                                <?php $saldo_acumulado += $mov->debe; ?>
                                 <tr>
                                     <td style="border: 1px solid #000; padding: 6px; text-align: center;"><?php echo e($contador); ?></td>
                                     <td style="border: 1px solid #000; padding: 6px;"><?php echo e(strtoupper($mov->detalle)); ?></td>
                                     <td style="border: 1px solid #000; padding: 6px; font-size: 10px;"><?php echo e($mov->departamento); ?></td>
-                                    <td style="border: 1px solid #000; padding: 6px; text-align: right;">
-                                        <?php if($mov->debe > 0): ?>
-                                            $ <?php echo e(number_format($mov->debe, 2)); ?>
+                                    <td style="border: 1px solid #000; padding: 6px; text-align: right;">$<?php echo e(number_format($mov->debe, 2)); ?></td>
+                                    <td style="border: 1px solid #000; padding: 6px;"></td>
+                                    <td style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: bold;">$<?php echo e(number_format($saldo_acumulado, 2)); ?></td>
+                                </tr>
+                                <?php $contador++; ?>
+                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
+                            <?php endif; ?>
 
-                                        <?php endif; ?>
-                                    </td>
-                                    <td style="border: 1px solid #000; padding: 6px; text-align: right;">
-                                        <?php if($mov->haber > 0): ?>
-                                            $ <?php echo e(number_format($mov->haber, 2)); ?>
-
-                                        <?php endif; ?>
-                                    </td>
-                                    <td style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: bold;">$<?php echo e(number_format($saldo_actual, 2)); ?></td>
+                            
+                            <?php $contador = 1; ?>
+                            <?php $__empty_1 = true; $__currentLoopData = $egresos; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $mov): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
+                                <?php $saldo_acumulado -= $mov->haber; ?>
+                                <tr>
+                                    <td style="border: 1px solid #000; padding: 6px; text-align: center;"><?php echo e($contador); ?></td>
+                                    <td style="border: 1px solid #000; padding: 6px;"><?php echo e(strtoupper($mov->detalle)); ?></td>
+                                    <td style="border: 1px solid #000; padding: 6px; font-size: 10px;"><?php echo e($mov->departamento); ?></td>
+                                    <td style="border: 1px solid #000; padding: 6px;"></td>
+                                    <td style="border: 1px solid #000; padding: 6px; text-align: right;">$<?php echo e(number_format($mov->haber, 2)); ?></td>
+                                    <td style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: bold;">$<?php echo e(number_format($saldo_acumulado, 2)); ?></td>
                                 </tr>
                                 <?php $contador++; ?>
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>
                                 <tr>
                                     <td colspan="6" style="border: 1px solid #000; padding: 6px; text-align: center; color: #999;">
-                                        No hay movimientos en este período
+                                        No hay egresos en este período
                                     </td>
                                 </tr>
                             <?php endif; ?>
 
                             
-                            <tr style="border-top: 2px solid #000;">
-                                <td colspan="3" style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: bold;">TOTAL</td>
-                                <td style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: bold;">$<?php echo e(number_format($debe_total, 2)); ?></td>
-                                <td style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: bold;">$<?php echo e(number_format($haber_total, 2)); ?></td>
-                                <td style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: bold;">$<?php echo e(number_format($saldo_actual, 2)); ?></td>
+                            <tr style="border-top: 2px solid #000; font-weight: bold;">
+                                <td colspan="3" style="border: 1px solid #000; padding: 6px; text-align: right;">TOTAL FINAL</td>
+                                <td style="border: 1px solid #000; padding: 6px; text-align: right;">$<?php echo e(number_format($total_ingresos, 2)); ?></td>
+                                <td style="border: 1px solid #000; padding: 6px; text-align: right;">$<?php echo e(number_format($haber_total, 2)); ?></td>
+                                <td style="border: 1px solid #000; padding: 6px; text-align: right;">$<?php echo e(number_format($saldo_acumulado, 2)); ?></td>
                             </tr>
                         </tbody>
                     </table>

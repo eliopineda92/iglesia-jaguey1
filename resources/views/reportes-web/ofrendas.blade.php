@@ -114,14 +114,6 @@
         </tr>
     </thead>
     <tbody>
-        <tr>
-            <td></td>
-            <td style="font-weight: bold;">SALDO ANTERIOR</td>
-            <td></td>
-            <td></td>
-            <td class="text-right" style="font-weight: bold;">${{ number_format($saldo_anterior, 2) }}</td>
-        </tr>
-
         @php $contador = 1; @endphp
 
         @forelse($movimientos as $mov)

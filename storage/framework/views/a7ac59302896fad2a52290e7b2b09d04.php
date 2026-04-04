@@ -7,9 +7,9 @@
                 <div class="mb-6 flex justify-between items-center">
                     <h1 class="text-2xl font-bold text-gray-800">📥 Reporte de Ingresos - <span class="text-green-600">Todos los Departamentos</span></h1>
                     <div class="flex gap-2">
-                        <button onclick="window.print()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
-                            🖨️ Imprimir
-                        </button>
+                        <a href="<?php echo e(route('reportes.web.ingresos', ['mes' => $mes, 'anio' => $anio])); ?>" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                            📥 PDF Web
+                        </a>
                         <a href="<?php echo e(route('movimientos.index')); ?>" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
                             ← Volver
                         </a>
@@ -74,15 +74,6 @@
                         </thead>
                         <tbody>
                             
-                            <tr>
-                                <td style="border: 1px solid #000; padding: 8px; text-align: center;"></td>
-                                <td style="border: 1px solid #000; padding: 8px; text-align: left; font-weight: bold;">SALDO ANTERIOR</td>
-                                <td style="border: 1px solid #000; padding: 8px; text-align: center;"></td>
-                                <td style="border: 1px solid #000; padding: 8px; text-align: center;"></td>
-                                <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">$<?php echo e(number_format($saldo_anterior, 2)); ?></td>
-                            </tr>
-
-                            
                             <?php $contador = 1; ?>
                             <?php $__empty_1 = true; $__currentLoopData = $movimientos; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $mov): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
                                 <tr>
@@ -134,9 +125,6 @@
                 
                 <div class="mt-8 no-print">
                     <h3 class="text-lg font-bold mb-4">Resumen</h3>
-                    <div class="bg-gray-50 p-4 rounded mb-4">
-                        <p class="text-sm font-bold text-gray-700">Saldo Anterior: <span class="text-green-600">$<?php echo e(number_format($saldo_anterior, 2)); ?></span></p>
-                    </div>
                     <div class="overflow-x-auto">
                         <table class="min-w-full border-collapse border border-gray-300">
                             <thead class="bg-green-200">

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="py-6">
+<div class="py-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
             <div class="p-8">
@@ -78,57 +78,69 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {{-- Saldo anterior --}}
-                            <tr>
-                                <td style="border: 1px solid #000; padding: 6px; text-align: center;"></td>
-                                <td style="border: 1px solid #000; padding: 6px; font-weight: bold;">TOTAL SALDO DE CAJA</td>
-                                <td style="border: 1px solid #000; padding: 6px;"></td>
-                                <td style="border: 1px solid #000; padding: 6px; text-align: right;"></td>
-                                <td style="border: 1px solid #000; padding: 6px; text-align: right;"></td>
-                                <td style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: bold;">${{ number_format($saldo_anterior, 2) }}</td>
+                            {{-- Resumen de diezmos (100%) --}}
+                            <tr style="background-color: #f0f0f0; font-weight: bold;">
+                                <td colspan="3" style="border: 1px solid #000; padding: 8px;">100% DIEZMOS RECIBIDOS - CONSEJO LOCAL</td>
+                                <td style="border: 1px solid #000; padding: 8px; text-align: right;">${{ number_format($diezmos_consejo, 2) }}</td>
+                                <td style="border: 1px solid #000; padding: 8px;"></td>
+                                <td style="border: 1px solid #000; padding: 8px; text-align: right;">${{ number_format($saldo_anterior + $diezmos_consejo, 2) }}</td>
                             </tr>
 
-                            {{-- Movimientos --}}
-                            @php 
-                                $contador = 1; 
-                                $saldo_actual = $saldo_anterior;
-                            @endphp
-                            @forelse($movimientos as $mov)
-                                @php 
-                                    $saldo_actual = $saldo_anterior + $mov->debe - $mov->haber;
-                                    $saldo_anterior = $saldo_actual;
-                                @endphp
+                            {{-- Resumen de ofrendas por departamento (100%) --}}
+                            @php $saldo_acumulado = $saldo_anterior + $diezmos_consejo; @endphp
+                            @foreach($ofrendas_por_departamento as $departamento => $total_ofrenda)
+                                @php $saldo_acumulado += $total_ofrenda; @endphp
+                                <tr style="background-color: #f0f0f0; font-weight: bold;">
+                                    <td colspan="3" style="border: 1px solid #000; padding: 8px;">100% OFRENDAS RECIBIDAS - {{ strtoupper($departamento) }}</td>
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: right;">${{ number_format($total_ofrenda, 2) }}</td>
+                                    <td style="border: 1px solid #000; padding: 8px;"></td>
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: right;">${{ number_format($saldo_acumulado, 2) }}</td>
+                                </tr>
+                            @endforeach
+
+                            {{-- Otros ingresos (línea por línea) --}}
+                            @php $contador = 1; @endphp
+                            @forelse($otros_ingresos as $mov)
+                                @php $saldo_acumulado += $mov->debe; @endphp
                                 <tr>
                                     <td style="border: 1px solid #000; padding: 6px; text-align: center;">{{ $contador }}</td>
                                     <td style="border: 1px solid #000; padding: 6px;">{{ strtoupper($mov->detalle) }}</td>
                                     <td style="border: 1px solid #000; padding: 6px; font-size: 10px;">{{ $mov->departamento }}</td>
-                                    <td style="border: 1px solid #000; padding: 6px; text-align: right;">
-                                        @if($mov->debe > 0)
-                                            $ {{ number_format($mov->debe, 2) }}
-                                        @endif
-                                    </td>
-                                    <td style="border: 1px solid #000; padding: 6px; text-align: right;">
-                                        @if($mov->haber > 0)
-                                            $ {{ number_format($mov->haber, 2) }}
-                                        @endif
-                                    </td>
-                                    <td style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: bold;">${{ number_format($saldo_actual, 2) }}</td>
+                                    <td style="border: 1px solid #000; padding: 6px; text-align: right;">${{ number_format($mov->debe, 2) }}</td>
+                                    <td style="border: 1px solid #000; padding: 6px;"></td>
+                                    <td style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: bold;">${{ number_format($saldo_acumulado, 2) }}</td>
+                                </tr>
+                                @php $contador++; @endphp
+                            @empty
+                            @endforelse
+
+                            {{-- Detalle de egresos --}}
+                            @php $contador = 1; @endphp
+                            @forelse($egresos as $mov)
+                                @php $saldo_acumulado -= $mov->haber; @endphp
+                                <tr>
+                                    <td style="border: 1px solid #000; padding: 6px; text-align: center;">{{ $contador }}</td>
+                                    <td style="border: 1px solid #000; padding: 6px;">{{ strtoupper($mov->detalle) }}</td>
+                                    <td style="border: 1px solid #000; padding: 6px; font-size: 10px;">{{ $mov->departamento }}</td>
+                                    <td style="border: 1px solid #000; padding: 6px;"></td>
+                                    <td style="border: 1px solid #000; padding: 6px; text-align: right;">${{ number_format($mov->haber, 2) }}</td>
+                                    <td style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: bold;">${{ number_format($saldo_acumulado, 2) }}</td>
                                 </tr>
                                 @php $contador++; @endphp
                             @empty
                                 <tr>
                                     <td colspan="6" style="border: 1px solid #000; padding: 6px; text-align: center; color: #999;">
-                                        No hay movimientos en este período
+                                        No hay egresos en este período
                                     </td>
                                 </tr>
                             @endforelse
 
-                            {{-- Fila de total --}}
-                            <tr style="border-top: 2px solid #000;">
-                                <td colspan="3" style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: bold;">TOTAL</td>
-                                <td style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: bold;">${{ number_format($debe_total, 2) }}</td>
-                                <td style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: bold;">${{ number_format($haber_total, 2) }}</td>
-                                <td style="border: 1px solid #000; padding: 6px; text-align: right; font-weight: bold;">${{ number_format($saldo_actual, 2) }}</td>
+                            {{-- Fila de total final --}}
+                            <tr style="border-top: 2px solid #000; font-weight: bold;">
+                                <td colspan="3" style="border: 1px solid #000; padding: 6px; text-align: right;">TOTAL FINAL</td>
+                                <td style="border: 1px solid #000; padding: 6px; text-align: right;">${{ number_format($total_ingresos, 2) }}</td>
+                                <td style="border: 1px solid #000; padding: 6px; text-align: right;">${{ number_format($haber_total, 2) }}</td>
+                                <td style="border: 1px solid #000; padding: 6px; text-align: right;">${{ number_format($saldo_acumulado, 2) }}</td>
                             </tr>
                         </tbody>
                     </table>

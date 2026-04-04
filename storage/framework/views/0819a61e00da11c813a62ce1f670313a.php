@@ -10,9 +10,6 @@
                         <a href="<?php echo e(route('reportes.web.estado-cuenta', ['mes' => $mes, 'anio' => $anio, 'departamento' => $departamento])); ?>" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
                             📥 PDF Web
                         </a>
-                        <button onclick="window.print()" class="bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
-                            🖨️ Imprimir
-                        </button>
                         <a href="<?php echo e(route('movimientos.index')); ?>" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
                             ← Volver
                         </a>
@@ -96,7 +93,7 @@
                             
                             <?php $contador = 1; $saldo_actual = $saldo_anterior; ?>
                             <?php $__empty_1 = true; $__currentLoopData = $movimientos; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $mov): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); $__empty_1 = false; ?>
-                                <?php $saldo_actual = $mov->saldo; ?>
+                                <?php $saldo_actual += $mov->debe - $mov->haber; ?>
                                 <tr>
                                     <td style="border: 1px solid #000; padding: 8px; text-align: center;"><?php echo e($contador); ?></td>
                                     <td style="border: 1px solid #000; padding: 8px; text-align: left;"><?php echo e(strtoupper($mov->detalle)); ?></td>
@@ -112,7 +109,7 @@
 
                                         <?php endif; ?>
                                     </td>
-                                    <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">$<?php echo e(number_format($mov->saldo, 2)); ?></td>
+                                    <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">$<?php echo e(number_format($saldo_actual, 2)); ?></td>
                                 </tr>
                                 <?php $contador++; ?>
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); if ($__empty_1): ?>

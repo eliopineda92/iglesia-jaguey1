@@ -74,15 +74,6 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {{-- Saldo anterior --}}
-                            <tr>
-                                <td style="border: 1px solid #000; padding: 8px; text-align: center;"></td>
-                                <td style="border: 1px solid #000; padding: 8px; text-align: left; font-weight: bold;">SALDO ANTERIOR</td>
-                                <td style="border: 1px solid #000; padding: 8px; text-align: center;"></td>
-                                <td style="border: 1px solid #000; padding: 8px; text-align: center;"></td>
-                                <td style="border: 1px solid #000; padding: 8px; text-align: right; font-weight: bold;">${{ number_format($saldo_anterior, 2) }}</td>
-                            </tr>
-
                             {{-- Movimientos --}}
                             @php $contador = 1; @endphp
                             @forelse($movimientos as $mov)
@@ -135,9 +126,6 @@
                 {{-- Tabla resumen para pantalla --}}
                 <div class="mt-8 no-print">
                     <h3 class="text-lg font-bold mb-4">Resumen</h3>
-                    <div class="bg-gray-50 p-4 rounded mb-4">
-                        <p class="text-sm font-bold text-gray-700">Saldo Anterior: <span class="text-red-600">${{ number_format($saldo_anterior, 2) }}</span></p>
-                    </div>
                     <div class="overflow-x-auto">
                         <table class="min-w-full border-collapse border border-gray-300">
                             <thead class="bg-red-200">

@@ -217,18 +217,52 @@ class MovimientoController extends Controller
         $mes = $request->get('mes', now()->month);
         $anio = $request->get('anio', now()->year);
 
-        // Obtener TODOS los movimientos de TODOS los departamentos
-        $movimientos = Movimiento::where('mes', $mes)
+        // Obtener diezmos del Consejo Local
+        $diezmos_consejo = Movimiento::where('mes', $mes)
             ->where('anio', $anio)
+            ->where('departamento', 'Consejo Local')
+            ->where('categoria', 'Diezmo')
+            ->sum('debe');
+
+        // Obtener SOLO ofrendas (Ofrenda de Culto y Ofrenda Especial) por departamento
+        $departamentos_list = Movimiento::DEPARTAMENTOS;
+        $ofrendas_por_departamento = [];
+        
+        foreach ($departamentos_list as $dept) {
+            $total_ofrendas = Movimiento::where('mes', $mes)
+                ->where('anio', $anio)
+                ->where('departamento', $dept)
+                ->whereIn('categoria', ['Ofrenda de Culto', 'Ofrenda Especial'])
+                ->sum('debe');
+            
+            if ($total_ofrendas > 0) {
+                $ofrendas_por_departamento[$dept] = $total_ofrendas;
+            }
+        }
+
+        // Obtener otros ingresos (que NO sean diezmos ni ofrendas de culto/especiales)
+        // Incluye: Vianda y otras ganancias/ingresos
+        $otros_ingresos = Movimiento::where('mes', $mes)
+            ->where('anio', $anio)
+            ->where('debe', '>', 0)
+            ->whereNotIn('categoria', ['Diezmo', 'Ofrenda de Culto', 'Ofrenda Especial'])
             ->orderBy('departamento', 'asc')
             ->orderBy('fecha', 'asc')
             ->get();
 
-        $debe_total = $movimientos->sum('debe');
-        $haber_total = $movimientos->sum('haber');
-        
-        // Saldo anterior fijo de $250
+        // Obtener todos los egresos (gastos)
+        $egresos = Movimiento::where('mes', $mes)
+            ->where('anio', $anio)
+            ->where('haber', '>', 0)
+            ->orderBy('departamento', 'asc')
+            ->orderBy('fecha', 'asc')
+            ->get();
+
+        $haber_total = $egresos->sum('haber');
         $saldo_anterior = 250.00;
+
+        // Calcular total ingresos
+        $total_ingresos = $diezmos_consejo + collect($ofrendas_por_departamento)->sum() + $otros_ingresos->sum('debe');
 
         $meses = range(1, 12);
         $anios = range(now()->year - 5, now()->year + 1);
@@ -240,8 +274,8 @@ class MovimientoController extends Controller
         ];
 
         return view('movimientos.libro', compact(
-            'movimientos', 'mes', 'anio', 'saldo_anterior', 'debe_total', 'haber_total',
-            'meses', 'anios', 'nombres_meses'
+            'mes', 'anio', 'saldo_anterior', 'diezmos_consejo', 'ofrendas_por_departamento',
+            'otros_ingresos', 'egresos', 'haber_total', 'total_ingresos', 'meses', 'anios', 'nombres_meses'
         ));
     }
 

@@ -151,6 +151,30 @@
             </tr>
         @endforelse
 
+        @if($departamento === 'Consejo Local')
+            {{-- Fila: 50% Diezmos Recibidos en el Mes --}}
+            @if($diezmos_50_porciento > 0)
+                <tr style="background-color: #f9f9f9;">
+                    <td></td>
+                    <td style="font-weight: bold;">50% DIEZMOS RECIBIDOS EN EL MES</td>
+                    <td></td>
+                    <td></td>
+                    <td class="text-right" style="font-weight: bold;">${{ number_format($diezmos_50_porciento, 2) }}</td>
+                </tr>
+            @endif
+
+            {{-- Fila: Total Ofrendas Consejo Local --}}
+            @if($total_ofrendas_consejo > 0)
+                <tr style="background-color: #f9f9f9;">
+                    <td></td>
+                    <td style="font-weight: bold;">TOTAL OFRENDAS CONSEJO LOCAL</td>
+                    <td></td>
+                    <td></td>
+                    <td class="text-right" style="font-weight: bold;">${{ number_format($total_ofrendas_consejo, 2) }}</td>
+                </tr>
+            @endif
+        @endif
+
         <tr class="total-row">
             <td colspan="2" style="text-align: right;">TOTAL</td>
             <td class="text-right">${{ number_format($debe_total, 2) }}</td>

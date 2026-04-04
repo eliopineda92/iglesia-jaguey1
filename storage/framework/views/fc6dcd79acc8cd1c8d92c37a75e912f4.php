@@ -7,9 +7,9 @@
                 <div class="mb-6 flex justify-between items-center">
                     <h1 class="text-2xl font-bold text-gray-800">🙏 Reporte de Ofrendas - <span class="text-purple-600">Todos los Departamentos</span></h1>
                     <div class="flex gap-2">
-                        <button onclick="window.print()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded">
-                            🖨️ Imprimir
-                        </button>
+                        <a href="<?php echo e(route('reportes.web.ofrendas', ['mes' => $mes, 'anio' => $anio])); ?>" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                            📥 PDF Web
+                        </a>
                         <a href="<?php echo e(route('movimientos.index')); ?>" class="bg-gray-600 hover:bg-gray-700 text-white font-bold py-2 px-4 rounded">
                             ← Volver
                         </a>
