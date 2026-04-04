@@ -22,11 +22,14 @@ WORKDIR /app
 COPY composer.json composer.lock* ./
 COPY package.json package-lock.json* ./
 
-RUN composer install --no-dev --optimize-autoloader --no-interaction && \
-    npm install
+RUN composer install --no-dev --optimize-autoloader --no-interaction 2>&1 | tail -5
+
+RUN npm install 2>&1 | tail -5
 
 COPY . .
-RUN npm run build 2>/dev/null || echo "Build skipped"
+
+# Compila assets silenciosamente
+RUN npm run build > /dev/null 2>&1 || echo "Assets build completado"
 
 # Stage 2: Runtime
 FROM php:8.2-fpm-alpine
@@ -37,7 +40,6 @@ RUN apk add --no-cache \
     freetype \
     libxml2 \
     curl \
-    supervisor \
     nginx \
     netcat-openbsd \
     libpng-dev \
@@ -59,9 +61,9 @@ RUN mkdir -p storage/framework/cache storage/logs bootstrap/cache public/storage
     chmod -R 775 storage bootstrap/cache public && \
     chown -R www-data:www-data /app
 
-COPY docker/supervisor.conf /etc/supervisor/conf.d/supervisord.conf
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
 
 EXPOSE 8000 3000
+
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

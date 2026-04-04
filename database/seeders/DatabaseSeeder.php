@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             GastoSeeder::class,
             OfrendaSeeder::class,
             DiezmoSeeder::class,
+            MovimientoSeeder::class,
         ]);
     }
 }

@@ -29,9 +29,8 @@
             <?php endif; ?>
 
             <!-- Page Content -->
-            <main>
-                <?php echo e($slot); ?>
-
+            <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                <?php echo $__env->yieldContent('content'); ?>
             </main>
         </div>
     </body>

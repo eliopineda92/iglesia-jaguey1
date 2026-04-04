@@ -1,0 +1,53 @@
+LIMPIAR SISTEMA - ELIMINAR OBSOLETAS
+====================================
+
+✅ YA COMPLETADO:
+
+1. ✓ Vistas obsoletas eliminadas:
+   - resources/views/diezmos/
+   - resources/views/gastos/
+   - resources/views/ingresos/
+   - resources/views/ofrendas/
+   - resources/views/reportes/
+
+2. ✓ Controladores obsoletos eliminados:
+   - app/Http/Controllers/DiezmoController.php
+   - app/Http/Controllers/GastoController.php
+   - app/Http/Controllers/IngresoController.php
+   - app/Http/Controllers/OfrendaController.php
+   - app/Http/Controllers/ReporteMensualController.php
+
+3. ✓ Modelos obsoletos eliminados:
+   - app/Models/Diezmo.php
+   - app/Models/Gasto.php
+   - app/Models/Ingreso.php
+   - app/Models/Ofrenda.php
+
+4. ✓ Rutas actualizadas:
+   - routes/web.php limpiado de referencias obsoletas
+
+5. ✓ Migración creada:
+   - database/migrations/2026_04_04_000001_drop_obsolete_tables.php
+
+⚠️ PRÓXIMO PASO - Ejecutar en terminal:
+
+Abre un terminal en Laragon (Terminal → CMD o usar Git Bash) y ejecuta:
+
+   cd c:\laragon\www\iglesia-jaguey
+   php artisan migrate
+
+Esto eliminará las tablas:
+   - ingresos
+   - gastos
+   - ofrendas
+   - diezmos
+   - departamentos
+
+✨ RESULTADO FINAL:
+
+Solo quedarán:
+   - Tabla "movimientos" (sistema unificado)
+   - Tabla "users" (autenticación)
+   - Otras tablas del sistema
+
+Todo consolidado en un único sistema de movimientos contables.

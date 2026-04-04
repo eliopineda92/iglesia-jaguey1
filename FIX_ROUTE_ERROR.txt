@@ -1,0 +1,25 @@
+⚠️ INSTRUCCIONES PARA LIMPIAR CACHÉ
+════════════════════════════════════════════════════════════════════
+
+❌ ERROR ANTERIOR:
+   Route [ingresos.index] not defined
+
+✅ SOLUCIÓN APLICADA:
+   Archivo arreglado: resources/views/layouts/navigation.blade.php
+   - Removidas referencias a: ingresos.index, gastos.index, ofrendas.index, diezmos.index, reportes.mensual
+   - Agregadas nuevas referencias a: movimientos.libro, movimientos.reporte
+
+📋 PRÓXIMO PASO:
+   Ejecuta en terminal de Laragon estos comandos:
+
+   cd c:\laragon\www\iglesia-jaguey
+   
+   php artisan cache:clear
+   php artisan route:cache --clear
+   php artisan view:clear
+   php artisan config:clear
+
+O simplemente reinicia Laragon (Full Restart).
+
+✨ Después de esto, el error desaparecerá.
+

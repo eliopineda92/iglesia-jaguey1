@@ -2,10 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Ingreso;
-use App\Models\Gasto;
-use App\Models\Ofrenda;
-use App\Models\Diezmo;
+use App\Models\Movimiento;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
@@ -16,13 +13,14 @@ class DashboardController extends Controller
         $mes = $request->input('mes', Carbon::now()->month);
         $anio = $request->input('anio', Carbon::now()->year);
 
-        // Totales del mes
-        $total_ingresos = Ingreso::porMes($mes, $anio)->sum('monto');
-        $total_gastos = Gasto::porMes($mes, $anio)->sum('monto');
-        $total_ofrendas = Ofrenda::porMes($mes, $anio)->sum('monto');
-        $total_diezmos = Diezmo::porMes($mes, $anio)->sum('total');
+        // Totales del mes actual
+        $movimientos_mes = Movimiento::where('mes', $mes)
+            ->where('anio', $anio)
+            ->get();
 
-        $balance = $total_ingresos + $total_ofrendas + $total_diezmos - $total_gastos;
+        $total_ingresos = $movimientos_mes->sum('debe');
+        $total_egresos = $movimientos_mes->sum('haber');
+        $balance = $total_ingresos - $total_egresos;
 
         // Datos para gráficos (últimos 12 meses)
         $meses_data = [];
@@ -32,36 +30,49 @@ class DashboardController extends Controller
             $fecha = Carbon::now()->subMonths($i);
             $meses_labels[] = $fecha->format('M Y');
             
-            $ingresos = Ingreso::porMes($fecha->month, $fecha->year)->sum('monto');
-            $gastos = Gasto::porMes($fecha->month, $fecha->year)->sum('monto');
-            $ofrendas = Ofrenda::porMes($fecha->month, $fecha->year)->sum('monto');
-            $diezmos = Diezmo::porMes($fecha->month, $fecha->year)->sum('total');
+            $movimientos = Movimiento::where('mes', $fecha->month)
+                ->where('anio', $fecha->year)
+                ->get();
 
             $meses_data[] = [
-                'ingresos' => $ingresos,
-                'gastos' => $gastos,
-                'ofrendas' => $ofrendas,
-                'diezmos' => $diezmos,
+                'ingresos' => $movimientos->sum('debe'),
+                'egresos' => $movimientos->sum('haber'),
             ];
         }
 
-        // Actividad reciente
-        $actividad_reciente = [
-            'ingresos' => Ingreso::with('creador')->latest()->limit(5)->get(),
-            'gastos' => Gasto::with('creador')->latest()->limit(5)->get(),
-        ];
+        // Movimientos recientes
+        $movimientos_recientes = Movimiento::latest()
+            ->limit(10)
+            ->get();
+
+        // Resumen por departamento
+        $departamentos = Movimiento::DEPARTAMENTOS;
+        $resumen_departamentos = [];
+
+        foreach ($departamentos as $depto) {
+            $depto_movimientos = Movimiento::where('departamento', $depto)
+                ->where('mes', $mes)
+                ->where('anio', $anio)
+                ->get();
+
+            $resumen_departamentos[$depto] = [
+                'ingresos' => $depto_movimientos->sum('debe'),
+                'egresos' => $depto_movimientos->sum('haber'),
+                'saldo' => $depto_movimientos->sum('debe') - $depto_movimientos->sum('haber'),
+            ];
+        }
 
         return view('dashboard', [
             'mes' => $mes,
             'anio' => $anio,
             'total_ingresos' => $total_ingresos,
-            'total_gastos' => $total_gastos,
-            'total_ofrendas' => $total_ofrendas,
-            'total_diezmos' => $total_diezmos,
+            'total_egresos' => $total_egresos,
             'balance' => $balance,
             'meses_labels' => json_encode($meses_labels),
             'meses_data' => json_encode($meses_data),
-            'actividad_reciente' => $actividad_reciente,
+            'movimientos_recientes' => $movimientos_recientes,
+            'resumen_departamentos' => $resumen_departamentos,
+            'departamentos' => $departamentos,
         ]);
     }
 }

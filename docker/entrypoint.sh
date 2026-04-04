@@ -1,37 +1,23 @@
 #!/bin/sh
 set -e
 
-# Espera a que MySQL esté listo
-echo "Esperando a que MySQL esté disponible..."
-while ! nc -z ${DB_HOST:-mysql} ${DB_PORT:-3306}; do
+echo "🚀 Iniciando aplicación..."
+
+# Espera a MySQL (máximo 30 segundos)
+COUNTER=0
+while [ $COUNTER -lt 30 ]; do
+  if nc -z ${DB_HOST:-mysql} ${DB_PORT:-3306} 2>/dev/null; then
+    echo "✅ MySQL está disponible"
+    break
+  fi
+  COUNTER=$((COUNTER + 1))
   sleep 1
 done
 
-echo "MySQL está disponible. Iniciando aplicación..."
+# Permisos
+chmod -R 775 storage bootstrap/cache public 2>/dev/null || true
 
-# Genera APP_KEY si no existe
-if [ -z "$APP_KEY" ]; then
-  echo "Generando APP_KEY..."
-  php artisan key:generate --force
-fi
+echo "✨ Aplicación lista. Iniciando PHP-FPM..."
 
-# Ejecuta migraciones
-echo "Ejecutando migraciones..."
-php artisan migrate --force
-
-# Limpia caché
-php artisan config:cache
-php artisan route:cache
-
-# Instala dependencias Node si falta node_modules
-if [ ! -d "node_modules" ]; then
-  echo "Instalando dependencias Node..."
-  npm install
-fi
-
-# Construye assets
-echo "Construyendo assets..."
-npm run build
-
-# Inicia supervisord (que ejecuta PHP-FPM, Laravel Queue y npm dev)
-exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
+# Ejecuta PHP-FPM
+exec php-fpm

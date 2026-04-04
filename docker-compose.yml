@@ -1,4 +1,4 @@
-version: '3.9'
+# Docker Compose - Desarrollo
 
 services:
   app:
@@ -51,11 +51,12 @@ services:
       mailpit:
         condition: service_started
     
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8000"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+    # Comentado: healthcheck que usa curl
+    # healthcheck:
+    #   test: ["CMD", "curl", "-f", "http://localhost:8000"]
+    #   interval: 10s
+    #   timeout: 5s
+    #   retries: 5
 
   mysql:
     image: mysql:8.0
@@ -72,7 +73,7 @@ services:
       - mysql_data:/var/lib/mysql
     
     ports:
-      - "3306:3306"
+      - "3307:3306"
     
     networks:
       - iglesia-network
@@ -110,7 +111,7 @@ services:
     container_name: iglesia-mailpit
     restart: unless-stopped
     ports:
-      - "8025:8025"
+      - "8026:8025"
       - "1025:1025"
     
     networks:
